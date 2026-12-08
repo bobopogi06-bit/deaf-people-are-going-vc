@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <title>Welcome View all every</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b0e16; --panel:#151a27; --panel2:#1d2434; --line:#2b3448; --text:#f4f6fb; --muted:#9ba6ba; --accent:#7868ff; --accent2:#5bcbad; --danger:#ff647c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 20% 0%,#202342 0,transparent 35%),var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    button, input { font:inherit; }
+    .app { width:min(1100px,100%); margin:auto; padding:18px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px; font-size:19px; }
+    .logo { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:linear-gradient(135deg,var(--accent),#a46bff); }
+    .pill { border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:7px 11px; font-size:12px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr); gap:16px; }
+    .panel { background:rgba(21,26,39,.94); border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 16px 45px #0003; }
+    .video-wrap { position:relative; min-height:340px; background:#080a10; display:grid; place-items:center; }
+    video { width:100%; height:100%; min-height:340px; max-height:570px; object-fit:cover; display:block; transform:scaleX(-1); }
+    .video-placeholder { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:25px; color:var(--muted); background:radial-gradient(circle,#252b42,#0b0e16 72%); }
+    .camera-icon { font-size:42px; margin-bottom:8px; }
+    .video-label { position:absolute; left:14px; bottom:14px; padding:6px 10px; border-radius:9px; background:#0009; font-size:12px; }
+    .controls { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; padding:15px; }
+    button { border:0; border-radius:12px; padding:11px 15px; color:white; background:var(--panel2); cursor:pointer; font-weight:650; transition:transform .15s,filter .15s; }
+    button:hover { filter:brightness(1.15); } button:active { transform:scale(.97); }
+    button:focus-visible,input:focus-visible { outline:2px solid #a99fff; outline-offset:3px; }
+    .primary { background:var(--accent); } .success { background:#187e68; } .danger { background:#742d40; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .side { display:flex; flex-direction:column; min-height:100%; }
+    .side-head { padding:16px 17px; border-bottom:1px solid var(--line); font-weight:750; }
+    .status { padding:12px 16px; color:var(--muted); font-size:13px; border-bottom:1px solid var(--line); }
+    .messages { flex:1; min-height:230px; max-height:390px; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .msg { max-width:88%; padding:9px 12px; border-radius:13px; background:var(--panel2); overflow-wrap:anywhere; }
+    .msg.mine { align-self:flex-end; background:#39336f; }
+    .msg small { display:block; color:#c0c6d6; opacity:.75; font-size:10px; margin-bottom:3px; }
+    .composer { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+    .composer input { min-width:0; flex:1; background:#0e1320; border:1px solid var(--line); color:var(--text); border-radius:11px; padding:11px 12px; }
+    .note { margin-top:16px; padding:13px 15px; border:1px solid #64552b; background:#2a2418; color:#f4dca0; border-radius:14px; font-size:13px; }
+    .footer { text-align:center; color:var(--muted); font-size:12px; padding:18px 0 4px; }
+    @media (max-width:760px) { .app{padding:13px}.layout{grid-template-columns:1fr}.video-wrap,video{min-height:270px}.side{min-height:420px}header{align-items:flex-start}.pill{max-width:150px;text-align:center} }
+    @media (max-width:380px) { .controls{gap:7px}button{padding:10px 11px;font-size:13px}.brand{font-size:16px} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><span class="logo">▶</span><span>RBTBRAH</span></div>
+      <span class="pill">PRIVATE LOCAL DEMO</span>
+    </header>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="video-wrap">
+          <video id="camera" autoplay playsinline muted hidden></video>
+          <div class="video-placeholder" id="placeholder">
+            <div><div class="camera-icon">📷</div><strong>Your camera preview</strong><br><span>Start your camera to see yourself here.</span></div>
+          </div>
+          <span class="video-label">You · Local preview</span>
+        </div>
+        <div class="controls">
+          <button class="primary" id="cameraBtn">Start camera</button>
+          <button id="micBtn" disabled>Mic: Off</button>
+          <button class="danger" id="stopBtn" disabled>Stop camera</button>
+        </div>
+      </div>
+
+      <section class="panel side" aria-label="Text chat demo">
+        <div class="side-head">Text chat</div>
+        <div class="status" id="status" aria-live="polite">Demo mode · No strangers are connected.</div>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="msg"><small>System</small>Welcome! This is a local interface demo. Messages stay on this page.</div>
+        </div>
+        <form class="composer" id="chatForm">
+          <input id="messageInput" maxlength="300" autocomplete="off" placeholder="Write a message…" aria-label="Write a message">
+          <button class="primary" type="submit">Send</button>
+        </form>
+      </section>
+    </section>
+
+    <div class="note"><strong>Safety & privacy:</strong> This demo does not match you with strangers or transmit video/audio. Camera and microphone access only create a local preview. Use video calls only with people you know and trust. A real connection needs a secure server, consent, and moderation.</div>
+    <div class="footer">Made for mobile and desktop · Camera access usually requires HTTPS or localhost.</div>
+  </main>
+
+  <script>
+    const camera = document.getElementById('camera');
+    const placeholder = document.getElementById('placeholder');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const micBtn = document.getElementById('micBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const statusEl = document.getElementById('status');
+    let stream = null;
+    let micOn = false;
+
+    async function startCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        statusEl.textContent = 'Camera access is unavailable. Open this page on HTTPS or localhost in a supported browser.';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        camera.srcObject = stream;
+        camera.hidden = false;
+        placeholder.hidden = true;
+        const audioTrack = stream.getAudioTracks()[0];
+        micOn = false;
+        if (audioTrack) audioTrack.enabled = false;
+        cameraBtn.disabled = true;
+        micBtn.disabled = !audioTrack;
+        micBtn.textContent = 'Mic: Off';
+        stopBtn.disabled = false;
+        statusEl.textContent = 'Camera preview is running on this device only.';
+      } catch (err) {
+        statusEl.textContent = err.name === 'NotAllowedError'
+          ? 'Permission was not granted. Allow camera and microphone access in your browser settings.'
+          : 'Could not start camera. Check that it is available and try again.';
+      }
+    }
+
+    function stopCamera() {
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      camera.srcObject = null;
+      camera.hidden = true;
+      placeholder.hidden = false;
+      cameraBtn.disabled = false;
+      micBtn.disabled = true;
+      micBtn.textContent = 'Mic: Off';
+      stopBtn.disabled = true;
+      micOn = false;
+      statusEl.textContent = 'Camera stopped. No video or audio was sent.';
+    }
+
+    cameraBtn.addEventListener('click', startCamera);
+    micBtn.addEventListener('click', () => {
+      if (!stream) return;
+      const track = stream.getAudioTracks()[0];
+      if (!track) return;
+      micOn = !micOn;
+      track.enabled = micOn;
+      micBtn.textContent = micOn ? 'Mic: On' : 'Mic: Off';
+      micBtn.classList.toggle('success', micOn);
+    });
+    stopBtn.addEventListener('click', stopCamera);
+    window.addEventListener('pagehide', stopCamera);
+
+    document.getElementById('chatForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = document.getElementById('messageInput');
+      const value = input.value.trim();
+      if (!value) return;
+      const bubble = document.createElement('div');
+      bubble.className = 'msg mine';
+      const label = document.createElement('small');
+      label.textContent = 'You';
+      const content = document.createElement('div');
+      content.textContent = value;
+      bubble.append(label, content);
+      document.getElementById('messages').appendChild(bubble);
+      input.value = '';
+      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    });
+  
+</body>
+  </script>
+</body>
+</html>
